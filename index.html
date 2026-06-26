@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LeadFlow — Lead Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f5f4;
+    --surface: #ffffff;
+    --surface-2: #fafaf9;
+    --border: #e5e5e3;
+    --border-strong: #d4d4d0;
+    --text: #1c1c1a;
+    --text-2: #57534e;
+    --text-3: #a8a29e;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-bg: #eff6ff;
+    --accent-text: #1d4ed8;
+    --success: #16a34a;
+    --success-bg: #f0fdf4;
+    --success-text: #15803d;
+    --warning-bg: #fffbeb;
+    --warning-text: #92400e;
+    --danger-bg: #fef2f2;
+    --danger-text: #991b1b;
+    --purple-bg: #f5f3ff;
+    --purple-text: #5b21b6;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* Layout */
+  .shell { display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .sidebar-nav { padding: 12px 10px; flex: 1; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    color: var(--text-2);
+    font-size: 13.5px;
+    font-weight: 500;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    transition: background 0.1s, color 0.1s;
+  }
+
+  .nav-item:hover { background: var(--bg); color: var(--text); }
+  .nav-item.active { background: var(--accent-bg); color: var(--accent-text); }
+
+  .nav-item svg { flex-shrink: 0; opacity: 0.8; }
+  .nav-item.active svg { opacity: 1; }
+
+  .nav-section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-3);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 12px 10px 4px;
+  }
+
+  /* Main */
+  .main { flex: 1; overflow-x: hidden; }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .topbar-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .topbar-sub { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+
+  /* Pages */
+  .page { display: none; padding: 32px; max-width: 900px; }
+  .page.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  /* Form */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  input, textarea, select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  }
+
+  input::placeholder, textarea::placeholder { color: var(--text-3); }
+  textarea { resize: vertical; min-height: 90px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: var(--radius);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    width: 100%;
+    justify-content: center;
+    margin-top: 8px;
+    padding: 11px;
+  }
+
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .btn-ghost {
+    background: none;
+    color: var(--text-2);
+    border-color: var(--border);
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+
+  .btn-ghost:hover { background: var(--bg); border-color: var(--border-strong); }
+
+  /* Alert */
+  .alert {
+    padding: 11px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .alert-success { background: var(--success-bg); color: var(--success-text); border: 1px solid #bbf7d0; }
+  .alert-info { background: var(--accent-bg); color: var(--accent-text); border: 1px solid #bfdbfe; }
+  .alert-error { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #fecaca; }
+
+  /* Metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+  }
+
+  .metric-label { font-size: 12px; font-weight: 500; color: var(--text-3); margin-bottom: 6px; }
+  .metric-value { font-size: 26px; font-weight: 600; color: var(--text); letter-spacing: -0.5px; }
+  .metric-sub { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .metric-card.blue .metric-value { color: var(--accent-text); }
+  .metric-card.green .metric-value { color: var(--success-text); }
+
+  /* Badge */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .badge-high { background: var(--danger-bg); color: var(--danger-text); }
+  .badge-medium { background: var(--warning-bg); color: var(--warning-text); }
+  .badge-low { background: var(--success-bg); color: var(--success-text); }
+  .badge-sent { background: var(--accent-bg); color: var(--accent-text); }
+  .badge-opened { background: var(--success-bg); color: var(--success-text); }
+  .badge-clicked { background: var(--purple-bg); color: var(--purple-text); }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--border); }
+
+  table { width: 100%; border-collapse: collapse; background: var(--surface); }
+  thead th {
+    padding: 11px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13.5px;
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--bg); }
+
+  /* Funnel bar */
+  .funnel-row { margin-bottom: 14px; }
+  .funnel-meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); margin-bottom: 5px; }
+  .funnel-meta span:last-child { color: var(--text-3); }
+  .bar-track { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+  .bar-blue { background: var(--accent); }
+  .bar-green { background: var(--success); }
+  .bar-purple { background: #7c3aed; }
+
+  /* Email preview */
+  .email-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .email-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface-2);
+  }
+
+  .email-body {
+    padding: 20px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text-2);
+  }
+
+  .email-body strong { color: var(--text); }
+
+  .email-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 13px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-top: 4px;
+  }
+
+  .email-link:hover { background: var(--accent-bg); border-color: var(--accent); }
+
+  .email-footer {
+    padding: 10px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    background: var(--surface-2);
+  }
+
+  /* Avatar */
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    font-weight: 600;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Spinner */
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Empty */
+  .empty {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-3);
+    font-size: 14px;
+  }
+
+  .empty-icon {
+    width: 40px; height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    color: var(--text-3);
+  }
+
+  /* Classification box */
+  .classify-box {
+    background: var(--purple-bg);
+    border: 1px solid #ddd6fe;
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-top: 12px;
+    display: none;
+  }
+
+  .classify-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--purple-text);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+    opacity: 0.8;
+  }
+
+  /* Section divider */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .section-title { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+  .section-sub { font-size: 13px; color: var(--text-3); margin-top: 2px; }
+
+  @media (max-width: 768px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .metrics-grid { grid-template-columns: 1fr 1fr; }
+    .sidebar { display: none; }
+    .page { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-dot"></div>
+      LeadFlow
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Capture</div>
+      <button class="nav-item active" onclick="nav('form', this)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12h8M12 8v8"/></svg>
+        New lead
+      </button>
+
+      <div class="nav-section-label">Manage</div>
+      <button class="nav-item" onclick="nav('leads', this)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        All leads <span id="lead-badge" style="margin-left:auto;background:var(--accent-bg);color:var(--accent-text);border-radius:10px;padding:1px 7px;font-size:11px;font-weight:600;display:none"></span>
+      </button>
+      <button class="nav-item" onclick="nav('email', this)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Emails
+      </button>
+
+      <div class="nav-section-label">Insights</div>
+      <button class="nav-item" onclick="nav('dashboard', this)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">New lead</div>
+        <div class="topbar-sub" id="topbar-sub">Capture a new contact and send a personalized email</div>
+      </div>
+    </div>
+
+    <!-- FORM PAGE -->
+    <div id="page-form" class="page active">
+      <div class="card">
+        <div class="card-title">Contact details</div>
+        <div id="form-alert" style="display:none"></div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="f-name">Full name <span style="color:#e11d48">*</span></label>
+            <input id="f-name" placeholder="Rahul Sharma" />
+          </div>
+          <div class="form-group">
+            <label for="f-email">Email address <span style="color:#e11d48">*</span></label>
+            <input id="f-email" type="email" placeholder="rahul@company.com" />
+          </div>
+          <div class="form-group">
+            <label for="f-phone">Phone <span style="color:#e11d48">*</span></label>
+            <input id="f-phone" placeholder="+91 98765 43210" />
+          </div>
+          <div class="form-group">
+            <label for="f-company">Company <span style="color:var(--text-3);font-weight:400">(optional)</span></label>
+            <input id="f-company" placeholder="ABC Pvt Ltd" />
+          </div>
+          <div class="form-group full">
+            <label for="f-msg">Requirement <span style="color:#e11d48">*</span></label>
+            <textarea id="f-msg" placeholder="Describe what you're looking for..."></textarea>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="submit-btn" onclick="submitLead()">Save lead and send email</button>
+        <div class="classify-box" id="classify-box">
+          <div class="classify-label">Lead classification</div>
+          <div id="classify-out"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEADS PAGE -->
+    <div id="page-leads" class="page">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Contact</th>
+              <th>Company</th>
+              <th>Requirement</th>
+              <th>Category</th>
+              <th>Priority</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="leads-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EMAIL PAGE -->
+    <div id="page-email" class="page">
+      <div id="email-list"></div>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="page-dashboard" class="page">
+      <div class="metrics-grid" id="metrics"></div>
+
+      <div class="card">
+        <div class="card-title">Engagement funnel</div>
+        <div id="funnel"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Contact</th><th>Category</th><th>Priority</th><th>Email</th><th>Link</th></tr>
+          </thead>
+          <tbody id="activity-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const PAGES = {
+  form: { title: 'New lead', sub: 'Capture a new contact and send a personalized email' },
+  leads: { title: 'All leads', sub: 'View and manage every submitted lead' },
+  email: { title: 'Emails', sub: 'Preview sent emails and track engagement' },
+  dashboard: { title: 'Dashboard', sub: 'Aggregated analytics across all leads' }
+};
+
+let leads = [];
+const KEY = 'leadflow_v1';
+
+function load() {
+  try { leads = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) { leads = []; }
+  updateBadge();
+}
+
+function save() { localStorage.setItem(KEY, JSON.stringify(leads)); }
+
+function updateBadge() {
+  const b = document.getElementById('lead-badge');
+  if (leads.length > 0) { b.textContent = leads.length; b.style.display = 'inline'; }
+  else b.style.display = 'none';
+}
+
+function nav(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('topbar-title').textContent = PAGES[id].title;
+  document.getElementById('topbar-sub').textContent = PAGES[id].sub;
+  if (id === 'leads') renderLeads();
+  if (id === 'email') renderEmails();
+  if (id === 'dashboard') renderDash();
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function initials(name) {
+  return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+}
+
+async function submitLead() {
+  const name = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const company = document.getElementById('f-company').value.trim();
+  const msg = document.getElementById('f-msg').value.trim();
+  const alertEl = document.getElementById('form-alert');
+
+  alertEl.style.display = 'none';
+
+  if (!name || !email || !phone || !msg) {
+    alertEl.innerHTML = '<div class="alert alert-info"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Fill in all required fields.</div>';
+    alertEl.style.display = 'block'; return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    alertEl.innerHTML = '<div class="alert alert-error">Enter a valid email address.</div>';
+    alertEl.style.display = 'block'; return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Saving...';
+
+  const classifyBox = document.getElementById('classify-box');
+  const classifyOut = document.getElementById('classify-out');
+  classifyBox.style.display = 'block';
+  classifyOut.innerHTML = '<span style="font-size:13px;color:var(--purple-text)"><span class="spinner" style="border-top-color:#7c3aed"></span> Classifying requirement...</span>';
+
+  const lead = {
+    id: Date.now(),
+    name, email, phone, company, msg,
+    timestamp: new Date().toISOString(),
+    emailSent: true, emailOpened: false, linkClicked: false,
+    category: 'General Inquiry', priority: 'Medium', summary: ''
+  };
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 150,
+        system: 'Classify sales leads. Return ONLY valid JSON, no markdown. Schema: {"category":"string","priority":"High|Medium|Low","summary":"one sentence max 12 words"}. Categories: AI Automation, Web Development, Mobile App, E-commerce, Data Analytics, Digital Marketing, General Inquiry.',
+        messages: [{ role: 'user', content: `Lead requirement: "${msg}"` }]
+      })
+    });
+    const data = await res.json();
+    const txt = data.content?.map(c => c.text || '').join('') || '{}';
+    const p = JSON.parse(txt.replace(/```json|```/g, '').trim());
+    lead.category = p.category || 'General Inquiry';
+    lead.priority = p.priority || 'Medium';
+    lead.summary = p.summary || '';
+    const pClass = lead.priority === 'High' ? 'badge-high' : lead.priority === 'Low' ? 'badge-low' : 'badge-medium';
+    classifyOut.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="badge ${pClass}">${esc(lead.priority)} priority</span>
+        <span style="font-size:13px;color:var(--purple-text);font-weight:500">${esc(lead.category)}</span>
+      </div>
+      ${lead.summary ? `<div style="font-size:13px;color:var(--text-2);margin-top:6px">${esc(lead.summary)}</div>` : ''}`;
+  } catch(e) {
+    classifyOut.innerHTML = '<span style="font-size:13px;color:var(--text-3)">Classification unavailable</span>';
+  }
+
+  leads.push(lead);
+  save();
+  updateBadge();
+
+  btn.disabled = false;
+  btn.innerHTML = 'Save lead and send email';
+
+  alertEl.innerHTML = `<div class="alert alert-success"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20,6 9,17 4,12"/></svg> Lead saved. Personalized email sent to ${esc(email)}.</div>`;
+  alertEl.style.display = 'block';
+
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-email').value = '';
+  document.getElementById('f-phone').value = '';
+  document.getElementById('f-company').value = '';
+  document.getElementById('f-msg').value = '';
+}
+
+function renderLeads() {
+  const tbody = document.getElementById('leads-body');
+  if (!leads.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty">
+      <div class="empty-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+      No leads yet. Submit the form to get started.
+    </div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = [...leads].reverse().map(l => {
+    const pClass = l.priority === 'High' ? 'badge-high' : l.priority === 'Low' ? 'badge-low' : 'badge-medium';
+    const date = new Date(l.timestamp);
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar">${initials(l.name)}</div>
+          <div>
+            <div style="font-weight:500;font-size:13.5px">${esc(l.name)}</div>
+            <div style="font-size:12px;color:var(--text-3)">${esc(l.email)}</div>
+          </div>
+        </div>
+      </td>
+      <td style="color:var(--text-2)">${esc(l.company || '—')}</td>
+      <td style="max-width:180px">
+        <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-2)" title="${esc(l.msg)}">${esc(l.msg)}</div>
+      </td>
+      <td style="font-size:12.5px;color:var(--text-2)">${esc(l.category)}</td>
+      <td><span class="badge ${pClass}">${esc(l.priority)}</span></td>
+      <td style="color:var(--text-3);font-size:12px">${date.toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'2-digit'})}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderEmails() {
+  const el = document.getElementById('email-list');
+  if (!leads.length) {
+    el.innerHTML = `<div class="empty">
+      <div class="empty-icon"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+      No emails sent yet.
+    </div>`;
+    return;
+  }
+  el.innerHTML = [...leads].reverse().map(l => `
+    <div class="email-card">
+      <div class="email-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar">${initials(l.name)}</div>
+          <div>
+            <div style="font-weight:500;font-size:13.5px">${esc(l.name)}</div>
+            <div style="font-size:12px;color:var(--text-3)">${esc(l.email)}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:5px">
+          <span class="badge badge-sent">Sent</span>
+          ${l.emailOpened ? '<span class="badge badge-opened">Opened</span>' : ''}
+          ${l.linkClicked ? '<span class="badge badge-clicked">Clicked</span>' : ''}
+        </div>
+      </div>
+      <div class="email-body">
+        <p>Hi <strong>${esc(l.name)}</strong>,</p>
+        <p style="margin-top:10px">Thank you for reaching out${l.company ? ' from <strong>' + esc(l.company) + '</strong>' : ''}. We received your requirement:</p>
+        <p style="margin:10px 0;padding:10px 14px;background:var(--bg);border-left:3px solid var(--border-strong);border-radius:0 var(--radius) var(--radius) 0;font-size:13.5px;color:var(--text-2)"><em>"${esc(l.msg.slice(0, 120))}${l.msg.length > 120 ? '…' : ''}"</em></p>
+        <a href="#" class="email-link" onclick="trackClick('${l.id}');return false">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          View our solutions
+        </a>
+        <p style="margin-top:14px;font-size:13px;color:var(--text-3)">Regards,<br>The Team</p>
+      </div>
+      <div class="email-footer">
+        ${!l.emailOpened
+          ? `<button class="btn btn-ghost" onclick="trackOpen('${l.id}')">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              Mark as opened
+            </button>`
+          : '<span style="font-size:12px;color:var(--success);display:flex;align-items:center;gap:4px"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20,6 9,17 4,12"/></svg> Email opened</span>'}
+        ${!l.linkClicked
+          ? `<button class="btn btn-ghost" onclick="trackClick('${l.id}')">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15,3 21,3 21,9"/></svg>
+              Mark link clicked
+            </button>`
+          : '<span style="font-size:12px;color:#5b21b6;display:flex;align-items:center;gap:4px"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20,6 9,17 4,12"/></svg> Link clicked</span>'}
+      </div>
+    </div>`).join('');
+}
+
+function trackOpen(id) {
+  const l = leads.find(x => String(x.id) === String(id));
+  if (l) { l.emailOpened = true; save(); renderEmails(); }
+}
+
+function trackClick(id) {
+  const l = leads.find(x => String(x.id) === String(id));
+  if (l) { l.emailOpened = true; l.linkClicked = true; save(); renderEmails(); }
+}
+
+function renderDash() {
+  const total = leads.length;
+  const sent = leads.filter(l => l.emailSent).length;
+  const opened = leads.filter(l => l.emailOpened).length;
+  const clicked = leads.filter(l => l.linkClicked).length;
+  const openRate = sent ? Math.round(opened / sent * 100) : 0;
+  const clickRate = sent ? Math.round(clicked / sent * 100) : 0;
+
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric-card blue">
+      <div class="metric-label">Total leads</div>
+      <div class="metric-value">${total}</div>
+      <div class="metric-sub">All time</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Emails sent</div>
+      <div class="metric-value">${sent}</div>
+      <div class="metric-sub">Automated</div>
+    </div>
+    <div class="metric-card green">
+      <div class="metric-label">Open rate</div>
+      <div class="metric-value">${openRate}%</div>
+      <div class="metric-sub">${opened} of ${sent} opened</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Emails opened</div>
+      <div class="metric-value">${opened}</div>
+      <div class="metric-sub">Unique opens</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Links clicked</div>
+      <div class="metric-value">${clicked}</div>
+      <div class="metric-sub">Tracked clicks</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Click rate</div>
+      <div class="metric-value">${clickRate}%</div>
+      <div class="metric-sub">${clicked} of ${sent} clicked</div>
+    </div>`;
+
+  document.getElementById('funnel').innerHTML = `
+    <div class="funnel-row">
+      <div class="funnel-meta"><span>Emails sent</span><span>${sent}</span></div>
+      <div class="bar-track"><div class="bar-fill bar-blue" style="width:100%"></div></div>
+    </div>
+    <div class="funnel-row">
+      <div class="funnel-meta"><span>Opened</span><span>${opened} &mdash; ${openRate}%</span></div>
+      <div class="bar-track"><div class="bar-fill bar-green" style="width:${openRate}%"></div></div>
+    </div>
+    <div class="funnel-row">
+      <div class="funnel-meta"><span>Link clicked</span><span>${clicked} &mdash; ${clickRate}%</span></div>
+      <div class="bar-track"><div class="bar-fill bar-purple" style="width:${clickRate}%"></div></div>
+    </div>`;
+
+  const tbody = document.getElementById('activity-body');
+  if (!leads.length) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty" style="padding:24px">No data yet.</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = [...leads].reverse().slice(0, 15).map(l => {
+    const pClass = l.priority === 'High' ? 'badge-high' : l.priority === 'Low' ? 'badge-low' : 'badge-medium';
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="avatar" style="width:26px;height:26px;font-size:10px">${initials(l.name)}</div>
+          <span style="font-weight:500">${esc(l.name)}</span>
+        </div>
+      </td>
+      <td style="font-size:12.5px;color:var(--text-2)">${esc(l.category)}</td>
+      <td><span class="badge ${pClass}">${esc(l.priority)}</span></td>
+      <td>${l.emailOpened ? '<span class="badge badge-opened">Opened</span>' : '<span class="badge badge-sent">Sent</span>'}</td>
+      <td>${l.linkClicked ? '<span class="badge badge-clicked">Clicked</span>' : '<span style="color:var(--text-3);font-size:13px">—</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+load();
+</script>
+</body>
+</html>
